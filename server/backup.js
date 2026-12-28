@@ -1,5 +1,6 @@
 const express = require("express");
 const router = require("./routes");
+require("dotenv").config();
 require("./config/db");
 const app = express();
 const port = 3001 || process.env.PORT;

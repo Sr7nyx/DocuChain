@@ -12,6 +12,9 @@ const path = require("path");
 const fs = require("fs");
 const axios = require('axios');
 const FormData = require('form-data');
+
+// the index of uploads is made on first run, not kept in the repo
+if (!fs.existsSync("filemap.json")) fs.writeFileSync("filemap.json", "");
 const documentVerificationContract = require("./contracts/documentVerification.json");
 
 const app = express();

@@ -2,3 +2,8 @@ node_modules
 contracts
 medical-records
 .env
+# uploaded documents and their index stay on the machine that made them
+filemap.json
+temp/
+document-verification-records/*
+!document-verification-records/.gitkeep

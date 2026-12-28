@@ -69,6 +69,7 @@ npm install
 ### 3. Configure Environment Variables
 Create a .env file in the server/ directory with:
 
+MONGODB_URI=your_mongodb_connection_string
 PINATA_API_KEY=your_pinata_key
 PINATA_SECRET_API_KEY=your_pinata_secret
 EMAIL_USER=your_email@gmail.com
