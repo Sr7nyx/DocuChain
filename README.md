@@ -28,7 +28,7 @@ Final Year Project, Bachelor of Computer Science (Hons) in Cybersecurity, Multim
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
     A[User uploads a document] --> B[Server pins it to IPFS]
     B --> C[IPFS returns a CID,<br/>the file's fingerprint]
     C --> D[Smart contract<br/>records the request]
@@ -44,7 +44,7 @@ A **CID** (content identifier) is worked out from the content of the file itself
 
 ## Roles
 
-The smart contract enforces these rules, not only the web page.
+The admin and verifier rules are enforced by the smart contract itself, not only by the web page.
 
 | Role | Who | Can do |
 |---|---|---|
