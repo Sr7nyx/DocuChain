@@ -1,117 +1,240 @@
-# 📄 DocuChain – Decentralized Document Verification System
+# DocuChain
 
-DocuChain is a secure, blockchain-based platform for verifying the authenticity of digital documents using Ethereum smart contracts and IPFS decentralized storage. Built as a Final Year Project for the Bachelor of Computer Science (Cybersecurity), it addresses the limitations of traditional centralized systems by enabling transparent, tamper-proof, and role-based verification.
+**Check whether a digital document is genuine, using a blockchain instead of trusting one central office.**
 
-## 🚀 Features
+DocuChain stores a document on IPFS, records its fingerprint in an Ethereum smart contract, and lets an authorised verifier approve or reject it. If someone changes even one character of the file, its fingerprint changes and it no longer matches the approved record.
 
-- ✅ **IPFS Integration** – Stores documents on decentralized infrastructure
-- 🔐 **Ethereum Smart Contract** – Manages verification workflows and user roles
-- 👤 **Role-Based Access Control** – Separate functionalities for User, Verifier, and Admin
-- 📬 **OTP Email Verification** – Adds an additional layer of identity confirmation
-- 🌐 **Auto-Verification Logic** – Instantly verifies pre-approved documents (Trusted CIDs)
-- 🔗 **Public Sharing** – Generate accessible IPFS links for verified documents
-- 📊 **Transaction History** – View verification status and download documents
-- 🧪 **Fully Tested** – Includes unit, integration, and user acceptance testing (UAT)
+Final Year Project, Bachelor of Computer Science (Hons) in Cybersecurity, Multimedia University, 2025.
 
-## 🧱 Tech Stack
+![Solidity](https://img.shields.io/badge/Solidity-0.8.26-363636?logo=solidity)
+![React](https://img.shields.io/badge/React-TypeScript-3178C6?logo=react&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-Express-339933?logo=nodedotjs&logoColor=white)
+![IPFS](https://img.shields.io/badge/IPFS-Pinata-65C2CB?logo=ipfs&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-profiles-47A248?logo=mongodb&logoColor=white)
 
-| Layer              | Technology                        |
-|--------------------|------------------------------------|
-| Frontend           | React.js, TypeScript, Tailwind CSS |
-| Backend            | Node.js, Express.js, Nodemailer    |
-| Blockchain         | Solidity, Ganache, Web3.js         |
-| Storage            | IPFS (via Pinata)                  |
-| Wallet Integration | MetaMask                          |
+![A verifier reviewing documents: approved, auto-verified, rejected and pending](docs/screenshots/verifier-review.png)
 
-## 📂 Project Structure
+## Contents
 
-📁 server/ # Backend server code
-│ └── server.js
-│ └── .env
-│ └── contracts/
-│ └── documentVerification.json
-│
-📁 verifichain-main/ # Frontend (React) application
-│ └── src/
-│ └── pages/
-│ └── components/
-│ └── abi/
-│
-📁 smart-contract/ # Solidity code (DocumentVerification.sol)
+- [How it works](#how-it-works)
+- [Roles](#roles)
+- [Features](#features)
+- [Tech stack](#tech-stack)
+- [Run it locally](#run-it-locally)
+- [Project structure](#project-structure)
+- [API](#api)
+- [Security design and limits](#security-design-and-limits)
 
-bash
-Copy
-Edit
+## How it works
 
-## 🛠 Setup Instructions
+```mermaid
+flowchart LR
+    A[User uploads a document] --> B[Server pins it to IPFS]
+    B --> C[IPFS returns a CID,<br/>the file's fingerprint]
+    C --> D[Smart contract<br/>records the request]
+    D --> E{Is the CID on the<br/>trusted list?}
+    E -- Yes --> F[Approved automatically]
+    E -- No --> G[Pending]
+    G --> H{Verifier decides}
+    H -- Accept --> I[Approved]
+    H -- Reject --> J[Rejected]
+```
 
-### Prerequisites
-- Node.js & npm
-- Ganache (for local Ethereum blockchain)
-- MetaMask browser extension
-- MongoDB (optional for storing users)
+A **CID** (content identifier) is worked out from the content of the file itself. The same file always gives the same CID when it is uploaded the same way, and an edited file gives a different one. That is what makes tampering visible.
 
-### 1. Clone the Repo
+## Roles
 
-git clone https://github.com/your-username/docuchain.git
+The smart contract enforces these rules, not only the web page.
 
-cd docuchain
+| Role | Who | Can do |
+|---|---|---|
+| **Admin** | The account that deployed the contract | Add and remove verifiers, add and remove trusted documents |
+| **Verifier** | Accounts added by the admin | Accept or reject pending requests, once each |
+| **User** | Any connected wallet with a profile | Upload documents, request verification, see history, download and share |
 
-### 2. Install Dependencies
+The admin cannot approve a request unless the admin account is also added as a verifier.
 
+## Features
+
+- **Automatic approval** for documents the admin has already registered as trusted
+- **Manual review** by a verifier for everything else
+- **Decisions are final:** a request that has been approved or rejected cannot be changed
+- **Record on the chain** of who asked, who decided and when it was requested
+- **Email code (OTP)** when a user creates a profile
+- **Share links** to a document through an IPFS gateway
+
+| Trusted documents | Manage verifiers |
+|---|---|
+| ![Admin page for trusted documents](docs/screenshots/trusted-documents.png) | ![Admin page for adding and removing verifiers](docs/screenshots/manage-verifiers.png) |
+
+*Screenshots use sample data on a local test chain.*
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Smart contract | Solidity, Truffle, Ganache |
+| Web app | React, TypeScript, Vite, Tailwind CSS, shadcn/ui, ethers.js, web3.js |
+| Server | Node.js, Express, Nodemailer |
+| Document storage | IPFS through Pinata |
+| User profiles | MongoDB |
+| Wallet | MetaMask |
+
+## Run it locally
+
+### You need
+
+- [Node.js](https://nodejs.org) 22.12 or newer
+- [Ganache](https://archive.trufflesuite.com/ganache/), a local test blockchain
+- Truffle: `npm install -g truffle`
+- The [MetaMask](https://metamask.io) browser extension
+- A MongoDB database, a [Pinata](https://pinata.cloud) API key, and a Gmail account with an [app password](https://support.google.com/accounts/answer/185833)
+
+### 1. Get the code
+
+```bash
+git clone https://github.com/Sr7nyx/DocuChain.git
+cd DocuChain
 
 cd server
 npm install
-
 cd ../verifichain-main
 npm install
+cd ..
+```
 
-### 3. Configure Environment Variables
-Create a .env file in the server/ directory with:
+### 2. Add your own keys
 
-MONGODB_URI=your_mongodb_connection_string
-PINATA_API_KEY=your_pinata_key
-PINATA_SECRET_API_KEY=your_pinata_secret
-EMAIL_USER=your_email@gmail.com
-EMAIL_PASS=your_email_password
+```bash
+cp server/.env.example server/.env
+```
 
-### 4. Compile and Deploy Smart Contract
+Open `server/.env` and fill in the values. This file is ignored by Git. Keep it that way.
 
-truffle compile
+| Variable | What it is |
+|---|---|
+| `MONGODB_URI` | MongoDB connection string |
+| `PINATA_API_KEY` | Pinata API key |
+| `PINATA_SECRET_API_KEY` | Pinata secret key |
+| `EMAIL_USER` | Gmail address that sends the codes |
+| `EMAIL_PASS` | Gmail **app password**, not the normal password |
+
+### 3. Start the local blockchain
+
+Open Ganache and choose **Quickstart**. It must use port **7545** and network ID **5777**, because the web app looks for that network ID. From a terminal instead:
+
+```bash
+npx ganache --port 7545 --networkId 5777
+```
+
+### 4. Deploy the contract
+
+```bash
+cd truffle
 truffle migrate --reset
-Copy the deployed contract JSON (build/contracts/DocumentVerification.json) into:
+cd ..
+```
 
-server/contracts/
+Then copy the result to the three places that read it. The file names are not all the same, and capital letters matter on Linux:
 
-verifichain-main/src/abi/
+```bash
+mkdir -p server/contracts
+cp truffle/build/contracts/DocumentVerification.json server/contracts/documentVerification.json
+cp truffle/build/contracts/DocumentVerification.json verifichain-main/src/abi/documentVerification.json
+cp truffle/build/contracts/DocumentVerification.json "verifichain-main/smart contract/DocumentVerification.json"
+```
 
-### 5. Start the Application
+Repeat this step every time you deploy again, because the contract address changes.
 
-# Terminal 1 - Backend
+### 5. Connect MetaMask
 
+1. Add a network with RPC URL `http://127.0.0.1:7545` and chain ID `1337`.
+2. Import the **first** Ganache account with its private key. This is the admin.
+3. Import two more accounts to act as a verifier and a user.
+
+Use Ganache accounts for testing only. Never send real funds to them.
+
+### 6. Start the app
+
+```bash
+# terminal 1
 cd server
+npm start          # http://localhost:3001
 
-npm run dev
+# terminal 2
+cd verifichain-main
+npm run dev        # http://localhost:8080
+```
 
-# Terminal 2 - Frontend
+Open **http://localhost:8080** and approve the MetaMask connection.
 
-cd ../verifichain-main
+### Try the full flow
 
-npm start
+1. As the **admin**, open *Add Verifier* and add your second account.
+2. As the **admin**, open *Trusted CID* and register a document.
+3. As the **user**, create a profile, then upload that same document. It is approved straight away.
+4. As the **user**, upload a different document. It stays pending.
+5. As the **verifier**, open *Verifier* and accept or reject it.
 
-### 6. Open in Browser
-Visit: http://localhost:3000
-Ensure MetaMask is connected to Ganache's private network.
+## Project structure
 
-### 🧪 Testing Highlights
-Unit Testing for Smart Contracts (Ganache)
+```text
+DocuChain/
+├── truffle/                     smart contract project
+│   ├── contracts/               DocumentVerification.sol
+│   ├── migrations/              deploy script
+│   └── truffle-config.js        network and compiler settings
+├── server/                      Express API
+│   ├── server.js                uploads, downloads, sharing, email codes
+│   ├── routes/ controllers/ models/   user profiles
+│   ├── config/db.js             MongoDB connection
+│   └── .env.example             copy to .env
+├── verifichain-main/            React web app
+│   ├── src/pages/               home, verifier, add verifier, trusted documents, share
+│   ├── src/components/          upload, history, profile, navigation
+│   ├── src/contexts/            MetaMask and contract connection
+│   ├── src/abi/                 contract file used by some pages
+│   └── smart contract/          contract file used by the wallet connection
+└── docs/screenshots/
+```
 
-Integration Testing across backend, IPFS, and Ethereum
+`truffle/contracts/DocumentVerification.sol` is the version to use. The `.sol` file inside `verifichain-main/smart contract/` is an earlier one, and `server/backup.js` is an earlier server.
 
-UAT feedback implemented for UX improvements
+## API
 
-### 📸 Screenshots
-Refer to the FYP Report for architecture diagrams, dashboards, verifier panels, and system output.
+| Method | Path | Purpose |
+|---|---|---|
+| `POST` | `/UploadDocumentVerify/` | Upload a file (up to 10 MB) and pin it to IPFS |
+| `GET` | `/downloadVerifyDocument/:cid` | Download a document |
+| `GET` | `/GetFileName/:cid` | Original file name for a CID |
+| `GET` | `/api/trusted-cids` | Uploaded documents that are on the trusted list |
+| `POST` | `/api/generate-share-link/:hash` | Create a public link |
+| `GET` | `/api/shared-document/:token` | Open a shared document |
+| `POST` | `/api/send-otp` | Email a code |
+| `POST` | `/api/verify-otp` | Check a code |
+| `POST` | `/api/register` | Create or update a profile |
+| `POST` | `/api/signIn` | Look up a profile by wallet address |
 
-### 📜 License
-MIT License
+## Security design and limits
+
+**What protects the records**
+
+- Admin and verifier actions are checked inside the contract with `onlyOwner` and `onlyVerifier`
+- A request can only be decided while it is pending
+- Only the CID and the file name go on the chain, not the document itself
+
+**What this version does not do.** It is a student prototype for a local test network, so it is not ready for real documents.
+
+- **Files on IPFS are public.** Anyone who has the CID can open the document, so encrypt before upload if the content is private.
+- **The API does not check who is calling.** Profile and upload endpoints trust the wallet address they are given. A signed wallet message would fix this.
+- **Email codes do not expire on the server,** although the email says five minutes. There is also no limit on attempts.
+- **The admin is one account.** If its key is lost or stolen, there is no recovery. A multi-signature wallet would be safer.
+- **No automated tests for this contract are included.** The files in `truffle/test/` are Truffle's default example.
+
+## Author
+
+**Sunterresaa** · [Portfolio](https://portfolio.sunterresa.workers.dev) · [GitHub](https://github.com/Sr7nyx)
+
+## License
+
+MIT
